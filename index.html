@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodieExpress - Home</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span class="logo"><i class="fa-solid fa-utensils"></i></span>
+        <span class="brand-name">FoodieExpress</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="checkout.html">Checkout <span class="cart-badge" id="cartBadge">0</span></a>
+        <a href="orders.html">Orders</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1 class="hero-title">Delicious Food<br>Delivered to Your Door</h1>
+        <p class="hero-subtitle">Order from the best restaurants in your area</p>
+        <div class="search-box">
+          <input
+            type="text"
+            placeholder="Search for restaurants or dishes..."
+            id="searchInput"
+          />
+          <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories">
+    <div class="container">
+      <h2 class="section-title">Popular Categories</h2>
+      <div class="category-grid">
+        <div class="category-card" onclick="filterByCategory('pizza')">
+          <span class="category-icon"><i class="fa-solid fa-pizza-slice"></i></span>
+          <h3>Pizza</h3>
+        </div>
+        <div class="category-card" onclick="filterByCategory('burger')">
+          <span class="category-icon"><i class="fa-solid fa-burger"></i></span>
+          <h3>Burgers</h3>
+        </div>
+        <div class="category-card" onclick="filterByCategory('indian')">
+          <span class="category-icon"><i class="fa-solid fa-bowl-rice"></i></span>
+          <h3>Indian</h3>
+        </div>
+        <div class="category-card" onclick="filterByCategory('chinese')">
+          <span class="category-icon"><i class="fa-solid fa-bowl-food"></i></span>
+          <h3>Chinese</h3>
+        </div>
+        <div class="category-card" onclick="filterByCategory('dessert')">
+          <span class="category-icon"><i class="fa-solid fa-ice-cream"></i></span>
+          <h3>Desserts</h3>
+        </div>
+        <div class="category-card" onclick="filterByCategory('drinks')">
+          <span class="category-icon"><i class="fa-solid fa-mug-saucer"></i></span>
+          <h3>Drinks</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Restaurants -->
+  <section class="featured-restaurants">
+    <div class="container">
+      <h2 class="section-title">Top Restaurants</h2>
+      <div class="restaurant-grid" id="restaurantGrid">
+        <!-- Restaurants will be loaded dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 FoodieExpress. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Load Restaurants dynamically
+    function loadRestaurants() {
+      const grid = document.getElementById('restaurantGrid');
+      const restaurants = DataStore.getRestaurants();
+
+      grid.innerHTML = restaurants
+        .map(
+          restaurant => `
+          <div class="restaurant-card" onclick="goToMenu('${restaurant.id}')">
+            <div class="restaurant-image"
+              style="background: linear-gradient(135deg, ${restaurant.color1}, ${restaurant.color2});">
+              <span class="restaurant-emoji">${restaurant.emoji}</span>
+            </div>
+            <div class="restaurant-info">
+              <h3>${restaurant.name}</h3>
+              <p class="restaurant-cuisine">${restaurant.cuisine}</p>
+              <div class="restaurant-meta">
+                <span><i class="fa-solid fa-star"></i> ${restaurant.rating}</span>
+                <span><i class="fa-solid fa-clock"></i> ${restaurant.deliveryTime} min</span>
+                <span><i class="fa-solid fa-indian-rupee-sign"></i> ${restaurant.minOrder} min</span>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function filterByCategory(category) {
+      window.location.href = `menu.html?category=${category}`;
+    }
+
+    function goToMenu(restaurantId) {
+      window.location.href = `menu.html?restaurant=${restaurantId}`;
+    }
+
+    // Update cart badge
+    function updateCartBadge() {
+      const cart = DataStore.getCart();
+      const badge = document.getElementById('cartBadge');
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      badge.textContent = totalItems;
+      badge.style.display = totalItems > 0 ? 'flex' : 'none';
+    }
+
+    // Initialize
+    loadRestaurants();
+    updateCartBadge();
+  </script>
+</body>
+</html>

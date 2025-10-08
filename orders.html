@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders - FoodieExpress</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span class="logo"><i class="fa-solid fa-utensils"></i></span>
+        <span class="brand-name">FoodieExpress</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="checkout.html">Checkout</a>
+        <a href="orders.html" class="active">Orders</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="orders-section">
+    <div class="container">
+      <h1 class="page-title">Your Orders</h1>
+      <div id="ordersContainer" class="orders-grid"></div>
+    </div>
+  </section>
+
+  <script>
+    function loadOrders() {
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const container = document.getElementById('ordersContainer');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="no-items">No orders placed yet.</p>';
+        return;
+      }
+
+      container.innerHTML = orders.map(order => `
+        <div class="order-card">
+          <div class="order-header">
+            <h3><i class="fa-solid fa-receipt"></i> Order #${order.id}</h3>
+            <span class="order-status ${order.status}">
+              ${getStatusIcon(order.status)} ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+            </span>
+          </div>
+          <div class="order-body">
+            <ul>
+              ${order.items
+                .map(
+                  item =>
+                    `<li>${item.emoji} ${item.name} × ${item.quantity} — <i class="fa-solid fa-indian-rupee-sign"></i>${item.price * item.quantity}</li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+          <div class="order-footer">
+            <p><strong>Total:</strong> <i class="fa-solid fa-indian-rupee-sign"></i>${order.total}</p>
+            <p><i class="fa-solid fa-credit-card"></i> ${order.paymentMethod}</p>
+            <p><i class="fa-solid fa-clock"></i> ${new Date(order.timestamp).toLocaleString()}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getStatusIcon(status) {
+      switch (status.toLowerCase()) {
+        case 'confirmed':
+          return '<i class="fa-solid fa-circle-check" style="color:#4caf50;"></i>';
+        case 'preparing':
+          return '<i class="fa-solid fa-bowl-rice" style="color:#ff9800;"></i>';
+        case 'out for delivery':
+          return '<i class="fa-solid fa-truck-fast" style="color:#2196f3;"></i>';
+        case 'delivered':
+          return '<i class="fa-solid fa-box-open" style="color:#673ab7;"></i>';
+        case 'cancelled':
+          return '<i class="fa-solid fa-circle-xmark" style="color:#f44336;"></i>';
+        default:
+          return '<i class="fa-solid fa-hourglass-half"></i>';
+      }
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

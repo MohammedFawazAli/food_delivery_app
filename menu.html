@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu - FoodieExpress</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span class="logo"><i class="fa-solid fa-utensils"></i></span>
+        <span class="brand-name">FoodieExpress</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="menu.html" class="active">Menu</a>
+        <a href="checkout.html">Checkout</a>
+        <a href="orders.html">Orders</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Menu Section -->
+  <section class="menu-section">
+    <div class="container">
+      <h1 class="page-title">Menu</h1>
+
+      <div class="menu-grid">
+        <!-- Pizza -->
+        <div class="menu-item-card">
+          <div class="menu-item-image">
+            <span class="item-emoji"><i class="fa-solid fa-pizza-slice"></i></span>
+          </div>
+          <div class="menu-item-info">
+            <div class="item-header"><h3>Margherita Pizza</h3></div>
+            <p class="item-description">Classic cheese pizza with tomato sauce</p>
+            <div class="item-footer">
+              <span class="item-price"><i class="fa-solid fa-indian-rupee-sign"></i> 299</span>
+              <button
+                class="add-to-cart-btn"
+                onclick="addToCart('Margherita Pizza', 299, '<i class=\'fa-solid fa-pizza-slice\'></i>')"
+              >
+                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Burger -->
+        <div class="menu-item-card">
+          <div class="menu-item-image">
+            <span class="item-emoji"><i class="fa-solid fa-burger"></i></span>
+          </div>
+          <div class="menu-item-info">
+            <div class="item-header"><h3>Veg Burger</h3></div>
+            <p class="item-description">Crispy veggie patty with fresh veggies</p>
+            <div class="item-footer">
+              <span class="item-price"><i class="fa-solid fa-indian-rupee-sign"></i> 199</span>
+              <button
+                class="add-to-cart-btn"
+                onclick="addToCart('Veg Burger', 199, '<i class=\'fa-solid fa-burger\'></i>')"
+              >
+                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drink -->
+        <div class="menu-item-card">
+          <div class="menu-item-image">
+            <span class="item-emoji"><i class="fa-solid fa-mug-saucer"></i></span>
+          </div>
+          <div class="menu-item-info">
+            <div class="item-header"><h3>Soft Drink</h3></div>
+            <p class="item-description">Refreshing beverage with your meal</p>
+            <div class="item-footer">
+              <span class="item-price"><i class="fa-solid fa-indian-rupee-sign"></i> 59</span>
+              <button
+                class="add-to-cart-btn"
+                onclick="addToCart('Soft Drink', 59, '<i class=\'fa-solid fa-mug-saucer\'></i>')"
+              >
+                <i class="fa-solid fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:40px;">
+        <a href="checkout.html" class="btn-primary">
+          <i class="fa-solid fa-credit-card"></i> Proceed to Checkout
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function addToCart(name, price, emoji) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cart.find(item => item.name === name);
+      if (existing) existing.quantity += 1;
+      else cart.push({ name, price, emoji, quantity: 1 });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert(name + ' added to cart!');
+    }
+  </script>
+</body>
+</html>

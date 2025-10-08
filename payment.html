@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Demo - FoodieExpress</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span class="logo">??</span>
+        <span class="brand-name">FoodieExpress</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="orders.html">Orders</a>
+        <a href="payment.html" class="active">Payment</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="orders-section">
+    <div class="container">
+      <h1 class="page-title">Payment Demo (Abstract Factory)</h1>
+
+      <div class="payment-methods">
+        <div class="payment-option" onclick="selectPayment('upi')">
+          <div class="payment-info">
+            <span class="payment-icon">??</span>
+            <div>
+              <strong>UPI Payment</strong>
+              <p>Pay instantly using UPI apps</p>
+            </div>
+          </div>
+        </div>
+        <div class="payment-option" onclick="selectPayment('wallet')">
+          <div class="payment-info">
+            <span class="payment-icon">??</span>
+            <div>
+              <strong>Digital Wallet</strong>
+              <p>Pay using Paytm, Amazon Pay, etc.</p>
+            </div>
+          </div>
+        </div>
+        <div class="payment-option" onclick="selectPayment('card')">
+          <div class="payment-info">
+            <span class="payment-icon">??</span>
+            <div>
+              <strong>Credit/Debit Card</strong>
+              <p>Use your Visa/Mastercard securely</p>
+            </div>
+          </div>
+        </div>
+        <div class="payment-option" onclick="selectPayment('cod')">
+          <div class="payment-info">
+            <span class="payment-icon">??</span>
+            <div>
+              <strong>Cash on Delivery</strong>
+              <p>Pay with cash at your doorstep</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="paymentFormContainer" class="payment-details hidden"></div>
+
+      <div class="checkout-actions">
+        <button id="confirmPayment" class="btn-primary hidden">Confirm Payment</button>
+      </div>
+
+      <div id="paymentResult" class="success-animation hidden"></div>
+    </div>
+  </section>
+
+  <script src="payment.js"></script>
+  <script>
+    let currentFactory = null;
+    let validator = null;
+    let processor = null;
+
+    function selectPayment(type) {
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+
+      const container = document.getElementById('paymentFormContainer');
+      const confirmBtn = document.getElementById('confirmPayment');
+      const resultDiv = document.getElementById('paymentResult');
+      resultDiv.classList.add('hidden');
+
+      currentFactory = PaymentSystem.getFactory(type);
+      processor = currentFactory.createProcessor();
+      validator = currentFactory.createValidator();
+
+      container.innerHTML = processor.getPaymentForm();
+      container.classList.remove('hidden');
+      confirmBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('confirmPayment').addEventListener('click', () => {
+      if (!validator || !processor) {
+        alert('Please select a payment method.');
+        return;
+      }
+      if (!validator.validate()) {
+        alert(validator.getErrorMessage());
+        return;
+      }
+
+      const result = processor.processPayment();
+      const container = document.getElementById('paymentResult');
+      container.innerHTML = `
+        <span class="success-icon">?</span>
+        <h3>${result.message}</h3>
+        <p>Transaction ID: <strong>${result.transactionId}</strong></p>
+      `;
+      container.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

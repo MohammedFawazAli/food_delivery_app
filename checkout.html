@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout - FoodieExpress</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <span class="logo"><i class="fa-solid fa-utensils"></i></span>
+        <span class="brand-name">FoodieExpress</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="checkout.html" class="active">Checkout</a>
+        <a href="orders.html">Orders</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="cart-section">
+    <div class="container">
+      <h1 class="page-title">Checkout</h1>
+
+      <div id="cartItems" class="cart-items"></div>
+
+      <div class="cart-summary">
+        <h2>Choose Payment Method</h2>
+
+        <div class="payment-methods">
+          <!-- UPI -->
+          <div class="payment-option" onclick="selectPayment('upi', event)">
+            <div class="payment-info">
+              <span class="payment-icon"><i class="fa-brands fa-google-pay"></i></span>
+              <div>
+                <strong>UPI Payment</strong>
+                <p>Pay instantly using your UPI app</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wallet -->
+          <div class="payment-option" onclick="selectPayment('wallet', event)">
+            <div class="payment-info">
+              <span class="payment-icon"><i class="fa-solid fa-wallet"></i></span>
+              <div>
+                <strong>Digital Wallet</strong>
+                <p>Pay via Paytm, PhonePe, or Amazon Pay</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card -->
+          <div class="payment-option" onclick="selectPayment('card', event)">
+            <div class="payment-info">
+              <span class="payment-icon"><i class="fa-regular fa-credit-card"></i></span>
+              <div>
+                <strong>Credit / Debit Card</strong>
+                <p>Secure card payment</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- COD -->
+          <div class="payment-option" onclick="selectPayment('cod', event)">
+            <div class="payment-info">
+              <span class="payment-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+              <div>
+                <strong>Cash on Delivery</strong>
+                <p>Pay cash when your order arrives</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="paymentFormContainer" class="payment-details hidden"></div>
+
+        <button id="confirmPayment" class="checkout-btn hidden">Confirm Payment</button>
+        <div id="paymentResult" class="success-animation hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="payment.js"></script>
+  <script>
+    let currentFactory = null;
+    let validator = null;
+    let processor = null;
+
+    // Load cart items
+    function loadCart() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const container = document.getElementById('cartItems');
+
+      if (cart.length === 0) {
+        container.innerHTML = '<p class="no-items">Your cart is empty.</p>';
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-image">${item.emoji}</div>
+          <div class="cart-item-details">
+            <h3>${item.name}</h3>
+            <p>?${item.price} × ${item.quantity}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Handle payment selection
+    function selectPayment(type, event) {
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+
+      const container = document.getElementById('paymentFormContainer');
+      const confirmBtn = document.getElementById('confirmPayment');
+      const resultDiv = document.getElementById('paymentResult');
+      resultDiv.classList.add('hidden');
+
+      currentFactory = PaymentSystem.getFactory(type);
+      processor = currentFactory.createProcessor();
+      validator = currentFactory.createValidator();
+
+      container.innerHTML = processor.getPaymentForm();
+      container.classList.remove('hidden');
+      confirmBtn.classList.remove('hidden');
+    }
+
+    // Handle payment confirmation
+    document.getElementById('confirmPayment').addEventListener('click', () => {
+      if (!validator || !processor) {
+        alert('Please select a payment method.');
+        return;
+      }
+      if (!validator.validate()) {
+        alert(validator.getErrorMessage());
+        return;
+      }
+
+      const result = processor.processPayment();
+      const container = document.getElementById('paymentResult');
+      container.innerHTML = `
+        <span class="success-icon"><i class="fa-solid fa-circle-check"></i></span>
+        <h3>${result.message}</h3>
+        <p>Transaction ID: <strong>${result.transactionId}</strong></p>
+      `;
+      container.classList.remove('hidden');
+
+      // Save order locally for orders.html
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+      orders.push({
+        id: Date.now(),
+        items: cart,
+        total,
+        paymentMethod: result.method,
+        status: 'confirmed',
+        timestamp: Date.now()
+      });
+
+      localStorage.setItem('orders', JSON.stringify(orders));
+      localStorage.removeItem('cart');
+    });
+
+    loadCart();
+  </script>
+</body>
+</html>
